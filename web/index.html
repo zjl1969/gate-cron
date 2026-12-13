@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  
+<meta charset="UTF-8" />
+  <meta name="viewpo
+rt" content="width=device-width, initial-scal
+e=1.0" />
+  <title>VPN Gate SSTP 节点检测
+ · 住宅/机房</title>
+  <style>
+    * { b
+ox-sizing: border-box; }
+    body {
+      mar
+gin: 0;
+      padding: 24px;
+      font-famil
+y: -apple-system, BlinkMacSystemFont, "Segoe 
+UI", "PingFang SC", "Microsoft YaHei", sans-s
+erif;
+      color: #1f2328;
+      background:
+ #f6f8fa;
+      line-height: 1.6;
+    }
+    .
+wrap { max-width: 1120px; margin: 0 auto; }
+ 
+   header { margin-bottom: 20px; }
+    h1 { f
+ont-size: 22px; margin: 0 0 6px; }
+    .sub {
+ color: #656d76; font-size: 13px; }
+    .stat
+s {
+      display: grid;
+      grid-template-
+columns: repeat(auto-fit, minmax(140px, 1fr))
+;
+      gap: 10px;
+      margin: 18px 0;
+    
+}
+    .stat {
+      background: #fff;
+      b
+order: 1px solid #d0d7de;
+      border-radius
+: 10px;
+      padding: 12px 14px;
+    }
+    .
+stat .k { font-size: 12px; color: #656d76; }
+
+    .stat .v { font-size: 22px; font-weight: 
+600; margin-top: 2px; }
+    .toolbar {
+      
+display: flex;
+      flex-wrap: wrap;
+      g
+ap: 8px;
+      align-items: center;
+      mar
+gin: 16px 0;
+    }
+    .toolbar input {
+     
+ flex: 1 1 220px;
+      min-width: 180px;
+   
+   padding: 8px 10px;
+      border: 1px solid
+ #d0d7de;
+      border-radius: 8px;
+      fon
+t-size: 14px;
+      background: #fff;
+    }
+ 
+   button, .btn {
+      padding: 7px 12px;
+  
+    border: 1px solid #d0d7de;
+      border-r
+adius: 8px;
+      background: #fff;
+      fon
+t-size: 13px;
+      cursor: pointer;
+      co
+lor: #1f2328;
+      text-decoration: none;
+  
+  }
+    button:hover, .btn:hover { background
+: #f3f4f6; }
+    button.active { background: 
+#0969da; border-color: #0969da; color: #fff; 
+}
+    .country {
+      background: #fff;
+    
+  border: 1px solid #d0d7de;
+      border-rad
+ius: 10px;
+      margin-bottom: 12px;
+      o
+verflow: hidden;
+    }
+    .country-head {
+  
+    display: flex;
+      flex-wrap: wrap;
+   
+   gap: 8px;
+      align-items: center;
+     
+ padding: 12px 14px;
+      border-bottom: 1px
+ solid #eaeef2;
+    }
+    .country-head stron
+g { font-size: 15px; }
+    .pill {
+      font
+-size: 11px;
+      padding: 1px 8px;
+      bo
+rder-radius: 999px;
+      border: 1px solid #
+d0d7de;
+      color: #656d76;
+      backgroun
+d: #f6f8fa;
+    }
+    .pill.res { color: #1a7
+f37; border-color: #b7e4c7; background: #eefb
+f1; }
+    .pill.dc { color: #9a6700; border-c
+olor: #f0d69a; background: #fff8e5; }
+    .no
+de {
+      display: flex;
+      flex-wrap: wr
+ap;
+      gap: 10px;
+      align-items: cente
+r;
+      padding: 9px 14px;
+      border-top:
+ 1px solid #f0f2f4;
+      font-size: 13px;
+  
+  }
+    .node:first-child { border-top: none;
+ }
+    .host { font-family: ui-monospace, SFM
+ono-Regular, Menlo, Consolas, monospace; }
+  
+  .muted { color: #656d76; }
+    .grow { flex
+: 1 1 auto; }
+    .empty { color: #656d76; te
+xt-align: center; padding: 40px 0; }
+    foot
+er { margin-top: 24px; color: #656d76; font-s
+ize: 12px; }
+    footer code { background: #e
+ef1f4; padding: 1px 6px; border-radius: 6px; 
+}
+    .toast {
+      position: fixed;
+      l
+eft: 50%;
+      bottom: 24px;
+      transform
+: translateX(-50%);
+      background: #1f2328
+;
+      color: #fff;
+      padding: 8px 16px;
+
+      border-radius: 999px;
+      font-size:
+ 13px;
+      opacity: 0;
+      transition: op
+acity .2s;
+      pointer-events: none;
+    }
+
+    .toast.show { opacity: 1; }
+    @media (m
+ax-width: 520px) {
+      body { padding: 14px
+; }
+      .node { padding: 8px 12px; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="wrap"
+>
+    <header>
+      <h1>VPN Gate SSTP 节点
+检测</h1>
+      <div class="sub">
+        �
+��据来自 VPN Gate（TCP/SSTP 端口），�
+�� Cloudflare Worker 实测出口。
+        
+<span id="meta">加载中…</span>
+      </d
+iv>
+    </header>
+
+    <div class="stats" id=
+"stats"></div>
+
+    <div class="toolbar">
+   
+   <input id="search" type="search" placehold
+er="搜索主机 / 国家 / 运营商，例�
+� japan、ntt" />
+      <button data-filter="
+all" class="active">全部</button>
+      <bu
+tton data-filter="residential">住宅</button
+>
+      <button data-filter="datacenter">机�
+��</button>
+      <button data-filter="unknow
+n">未识别</button>
+      <button id="copy-
+all">复制全部链接</button>
+      <a cla
+ss="btn" href="nodes.txt" download="nodes.txt
+">下载 nodes.txt</a>
+      <button id="refr
+esh">刷新</button>
+    </div>
+
+    <div id=
+"list"><div class="empty">加载中…</div><
+/div>
+
+    <footer>
+      <div>订阅地址�
+�<code id="sub-url">…</code></div>
+      <d
+iv id="foot">本页面每 5 分钟自动检�
+�一次更新；数据仅供参考，节点�
+�用性与出口属性可能随时变化。</
+div>
+    </footer>
+  </div>
+  <div class="toa
+st" id="toast"></div>
+
+  <script>
+    (functi
+on () {
+      'use strict';
+
+      var state 
+= { data: null, filter: 'all', keyword: '', t
+imer: null };
+
+      function esc(value) {
+  
+      return String(value == null ? '' : valu
+e)
+          .replace(/&/g, '&amp;')
+        
+  .replace(/</g, '&lt;')
+          .replace(/
+>/g, '&gt;')
+          .replace(/"/g, '&quot;
+')
+          .replace(/'/g, '&#39;');
+      }
+
+
+      function toast(message) {
+        var
+ el = document.getElementById('toast');
+     
+   el.textContent = message;
+        el.class
+List.add('show');
+        setTimeout(function
+ () { el.classList.remove('show'); }, 1800);
+
+      }
+
+      function copyText(text) {
+    
+    if (navigator.clipboard && window.isSecur
+eContext) {
+          navigator.clipboard.wri
+teText(text).then(function () {
+            t
+oast('已复制 ' + text.split('\n').length +
+ ' 行');
+          }, function () { toast('�
+��制失败，请手动选择'); });
+        
+  return;
+        }
+        var area = docume
+nt.createElement('textarea');
+        area.va
+lue = text;
+        area.style.position = 'fi
+xed';
+        area.style.opacity = '0';
+     
+   document.body.appendChild(area);
+        a
+rea.select();
+        try {
+          documen
+t.execCommand('copy');
+          toast('已�
+�制 ' + text.split('\n').length + ' 行');
+ 
+       } catch (err) {
+          toast('复�
+�失败，请手动选择');
+        }
+      
+  document.body.removeChild(area);
+      }
+
+ 
+     function statCard(label, value) {
+      
+  return '<div class="stat"><div class="k">' 
++ esc(label) + '</div><div class="v">' + esc(
+value) + '</div></div>';
+      }
+
+      funct
+ion renderStats() {
+        var d = state.dat
+a;
+        if (!d) return;
+        var s = d.
+stats || {};
+        var items = [
+          
+['可用出口', s.success != null ? s.succes
+s : 0],
+          ['国家/地区', s.countri
+es != null ? s.countries : 0],
+          ['�
+�宅出口', s.residential_est != null ? s.re
+sidential_est : 0],
+          ['机房出口'
+, s.datacenter_est != null ? s.datacenter_est
+ : 0],
+          ['已检测', s.checked != n
+ull ? s.checked : 0],
+          ['失败', s.
+failed != null ? s.failed : 0],
+          ['�
+��时', (d.duration_s != null ? d.duration_s 
+: '?') + 's']
+        ];
+        if (s.export
+ed_nodes != null) {
+          items.splice(1,
+ 0, ['订阅行数', s.exported_nodes]);
+    
+    }
+        if (s.edge_total) {
+          i
+tems.push(['活跃入口', (s.edge_alive != n
+ull ? s.edge_alive : 0) + '/' + s.edge_total]
+);
+        }
+        document.getElementById(
+'stats').innerHTML = items.map(function (it) 
+{
+          return statCard(it[0], it[1]);
+  
+      }).join('');
+        document.getElemen
+tById('meta').textContent =
+          '最后
+更新：' + (d.generated_at || '未知') +
+ 
+         '｜数据源：' + (d.source || '�
+�知') +
+          '｜Worker：' + (d.worker
+_host || '未知');
+        document.getEleme
+ntById('sub-url').textContent =
+          loc
+ation.origin + location.pathname.replace(/[^/
+]*$/, '') + 'nodes.txt';
+      }
+
+      funct
+ion nodeMatches(node, country) {
+        if (
+state.filter !== 'all' && node.residential !=
+= state.filter) return false;
+        if (!st
+ate.keyword) return true;
+        var text = 
+[
+          node.host, node.port, country.cod
+e, country.name,
+          node.exit && node.
+exit.org, node.exit && node.exit.country,
+   
+       node.exit && node.exit.city
+        ].
+join(' ').toLowerCase();
+        return text.
+indexOf(state.keyword) !== -1;
+      }
+
+     
+ function render() {
+        var d = state.da
+ta;
+        var list = document.getElementByI
+d('list');
+        if (!d) return;
+        va
+r groups = Object.keys(d.countries || {}).map
+(function (key) {
+          return d.countrie
+s[key];
+        }).sort(function (a, b) { ret
+urn (b.count || 0) - (a.count || 0); });
+
+   
+     var html = '';
+        var total = 0;
+  
+      groups.forEach(function (g) {
+         
+ var nodes = (g.nodes || []).filter(function 
+(n) { return nodeMatches(n, g); });
+         
+ if (!nodes.length) return;
+          total +
+= nodes.length;
+          var name = g.name |
+| g.code || '未知';
+          html += '<sec
+tion class="country"><div class="country-head
+">' +
+            '<strong>' + esc(name) + '<
+/strong>' +
+            '<span class="pill">'
+ + esc(g.code || '??') + '</span>' +
+        
+    '<span class="pill">共 ' + esc(nodes.len
+gth) + ' 个</span>' +
+            '<span cla
+ss="pill res">住宅 ' + esc(g.residential ||
+ 0) + '</span>' +
+            '<span class="p
+ill dc">机房 ' + esc(g.datacenter || 0) + '
+</span>' +
+            '</div>';
+          no
+des.forEach(function (n) {
+            var ki
+nd = n.residential === 'residential' ? '住�
+�'
+              : (n.residential === 'datace
+nter' ? '机房' : '未知');
+            var
+ latency = n.latency_ms != null ? esc(n.laten
+cy_ms) + ' ms' : '—';
+            var org =
+ n.exit && n.exit.org ? esc(n.exit.org) : '';
+
+            var exitCountry = n.exit && n.ex
+it.country ? esc(n.exit.country) : '';
+      
+      html += '<div class="node">' +
+        
+      '<span class="host">' + esc(n.host) + '
+:' + esc(n.port) + '</span>' +
+              
+'<span class="pill ' + (n.residential === 're
+sidential' ? 'res' : (n.residential === 'data
+center' ? 'dc' : '')) + '">' + kind + '</span
+>' +
+              '<span class="muted">' + l
+atency + '</span>' +
+              (exitCount
+ry ? '<span class="muted">出口 ' + exitCoun
+try + '</span>' : '') +
+              (org ? 
+'<span class="muted grow">' + org + '</span>'
+ : '<span class="grow"></span>') +
+          
+    '<button class="copy" data-link="' + esc(
+'sstp://vpn:vpn@' + n.host + ':' + n.port) + 
+'">复制</button>' +
+              '</div>';
+
+          });
+          html += '</section>'
+;
+        });
+
+        if (!html) {
+         
+ html = '<div class="empty">没有匹配的�
+�点</div>';
+        }
+        list.innerHTML
+ = html;
+
+        list.querySelectorAll('butt
+on.copy').forEach(function (btn) {
+          
+btn.addEventListener('click', function () {
+ 
+           copyText(btn.getAttribute('data-li
+nk'));
+          });
+        });
+
+        var
+ allLinks = [];
+        groups.forEach(functi
+on (g) {
+          (g.nodes || []).forEach(fu
+nction (n) {
+            allLinks.push('sstp:
+//vpn:vpn@' + n.host + ':' + n.port);
+       
+   });
+        });
+        document.getElemen
+tById('copy-all').onclick = function () { cop
+yText(allLinks.join('\n')); };
+        docume
+nt.getElementById('foot').textContent =
+     
+     '当前显示 ' + total + ' 个节点；
+共 ' + allLinks.length + ' 个可用节点�
+�每 5 分钟自动刷新。';
+      }
+
+     
+ function load() {
+        var url = 'data.js
+on?ts=' + Date.now();
+        fetch(url, { ca
+che: 'no-store' })
+          .then(function (
+res) {
+            if (!res.ok) throw new Err
+or('HTTP ' + res.status);
+            return 
+res.json();
+          })
+          .then(func
+tion (data) {
+            var same = state.da
+ta && state.data.generated_at === data.genera
+ted_at;
+            state.data = data;
+      
+      if (!same) {
+              renderStats(
+);
+              render();
+            }
+    
+      })
+          .catch(function (err) {
+  
+          document.getElementById('list').inn
+erHTML =
+              '<div class="empty">�
+�据加载失败：' + esc(err.message) +
+   
+           '<br /><br />若刚部署完成，
+请等待 1–2 分钟后刷新。</div>';
+  
+        });
+      }
+
+      document.getElemen
+tById('search').addEventListener('input', fun
+ction (e) {
+        state.keyword = String(e.
+target.value || '').trim().toLowerCase();
+   
+     render();
+      });
+
+      document.quer
+ySelectorAll('.toolbar button[data-filter]').
+forEach(function (btn) {
+        btn.addEvent
+Listener('click', function () {
+          doc
+ument.querySelectorAll('.toolbar button[data-
+filter]').forEach(function (b) {
+            
+b.classList.remove('active');
+          });
+ 
+         btn.classList.add('active');
+       
+   state.filter = btn.getAttribute('data-filt
+er');
+          render();
+        });
+      }
+);
+
+      document.getElementById('refresh').
+addEventListener('click', function () {
+     
+   load();
+        toast('已刷新');
+      
+});
+
+      load();
+      state.timer = setInt
+erval(load, 5 * 60 * 1000);
+    })();
+  </scr
+ipt>
+</body>
+</html>
+
