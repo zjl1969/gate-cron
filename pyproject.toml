@@ -1,0 +1,17 @@
+[tool.ruff]
+line-length = 120
+target-version 
+= "py311"
+extend-exclude = ["public"]
+
+[tool.
+ruff.lint]
+select = ["E", "F", "W", "I"]
+igno
+re = ["E501"]
+
+[tool.pytest.ini_options]
+test
+paths = ["tests"]
+addopts = "-q"
+
